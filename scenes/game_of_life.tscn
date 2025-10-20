@@ -1,0 +1,77 @@
+[gd_scene load_steps=9 format=3 uid="uid://4cgtq6ilsaos"]
+
+[ext_resource type="Shader" uid="uid://c7rd8h7l6noxk" path="res://shaders/game_of_life.gdshader" id="1_vrsob"]
+[ext_resource type="Script" uid="uid://yu0clrfgtcdt" path="res://scripts/game_of_life_node.gd" id="2_pk8em"]
+[ext_resource type="Shader" uid="uid://q1ualb5mdr3m" path="res://shaders/backbuffer.gdshader" id="3_rlv7d"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_62244"]
+viewport_path = NodePath("SubViewportBackbuffer")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kf48a"]
+resource_local_to_scene = true
+shader = ExtResource("1_vrsob")
+shader_parameter/cache_texture = SubResource("ViewportTexture_62244")
+shader_parameter/initial_chance_of_life = 0.5
+shader_parameter/chance_of_life_mouse = 0.2
+shader_parameter/mouse_size = 0.05
+shader_parameter/current_frame = 0
+shader_parameter/mouse_position = Vector2(0, 0)
+shader_parameter/mouse_down = false
+shader_parameter/alive_color = Vector4(1, 1, 1, 1)
+shader_parameter/dead_color = Vector4(0, 0, 0, 1)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_vrsob"]
+viewport_path = NodePath("SubViewportGameOfLife")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_niufe"]
+resource_local_to_scene = true
+shader = ExtResource("3_rlv7d")
+shader_parameter/original = SubResource("ViewportTexture_vrsob")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_kf48a"]
+viewport_path = NodePath("SubViewportGameOfLife")
+
+[node name="GameOfLife" type="Control" node_paths=PackedStringArray("target_node", "viewports")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_pk8em")
+target_node = NodePath("SubViewportGameOfLife/ColorRect")
+viewports = [NodePath("SubViewportGameOfLife"), NodePath("SubViewportBackbuffer")]
+metadata/_custom_type_script = "uid://yu0clrfgtcdt"
+
+[node name="SubViewportGameOfLife" type="SubViewport" parent="."]
+size = Vector2i(1152, 648)
+
+[node name="ColorRect" type="ColorRect" parent="SubViewportGameOfLife"]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_kf48a")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewportBackbuffer" type="SubViewport" parent="."]
+size = Vector2i(1152, 648)
+
+[node name="ColorRect" type="ColorRect" parent="SubViewportBackbuffer"]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_niufe")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Output" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 40.0
+texture = SubResource("ViewportTexture_kf48a")
